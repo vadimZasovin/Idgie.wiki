@@ -47,5 +47,25 @@ The authorization dialog will be opened in Chrome Custom Tab.
       * `<category android:name="android.intent.category.BROWSABLE"/>`
       * `<data android:scheme="@string/facebook_protocol_scheme"/>` - ensures that the activity will respond to the proper redirect uri. The string resource `@string/facebook_protocol_scheme` contains something like this: fb8756348756487563.  
 
-      When using the second method, the authorization dialog is opened in a `WebView` and the control is returned via `onActivityResult(int requestCide, int resultCode, Intent data)` callback method of the activity or the fragment that have initiated the authorization flow. This method does not have any limitations.
-   5. ff
+      When using the second method, the authorization dialog is opened in a `WebView` and the control is returned via `onActivityResult(int requestCide, int resultCode, Intent data)` callback method of the activity or the fragment that have initiated the authorization flow. This method does not have any limitations but you must add the following line to your Android Manifest file:  
+      ```xml
+      <activity android:name="com.appcraft.idgie.WebActivity"/>
+      ```
+   5. Retrieve authorization result. Authorization result is referenced to as a `AuthorizationResult` object in the library. You need to extract it from new intent:
+      ```java
+      @Override
+      protected void onNewIntent(Intent intent) {
+          super.onNewIntent(intent);
+          AuthorizationResult result = identityProvider.extractAuthorizationResultFromIntent(intent);
+          if(result != null && result.isAuthorized()){
+              AccessToken accessToken = result.getAccessToken();
+          }
+      }
+      ```
+   6. Use `FacebookApiManager` class to perform requests to Facebook API:
+      ```java
+      FacebookApiManager apiManager = new FacebookApiManager.Builder(accessToken).build();
+      String[] fields = new String[]{FacebookProfileFields.NAME, FacebookProfileFields.EMAIL};
+      FacebookProfile profile = apiManager.getProfile(fields);
+      ```
+      `getProfile(String... fields)` method must be called on the worker thread.
