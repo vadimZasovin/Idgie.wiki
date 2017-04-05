@@ -12,7 +12,7 @@ of the opened page:
 ![step 4](https://github.com/vadimZasovin/Idgie/blob/master/docs/facebook_step_4.png)
    7. Click "Save changes". Now you have an configured Facebook app. Save the **app id**, we will need it later. The app id is referenced to as a client id in the library.
 2. Initiate the authorization flow in some place in your app. For example, you can have a login page with "Login via Facebook" button.
-   1. Create redirect uri. Redirect uri must have the following format: **fb** + **'your app id'** + **:custom path**. For example: fb632756435345384:/authorize.
+   1. Create redirect uri. Redirect uri must have the following format: **fb** + **'your app id'** + **://custom path**. For example: fb632756435345384://authorize. Notice the custom uri scheme - fb632756435345384.
    2. Create `IdentityProvider` object:  
    ```java
    IdentityProvider identityProvider = FacebookIdentityProvider.startBuilding()
