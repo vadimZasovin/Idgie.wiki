@@ -14,17 +14,38 @@ of the opened page:
 2. Initiate the authorization flow in some place in your app. For example, you can have a login page with "Login via Facebook" button.
    1. Create redirect uri. Redirect uri must have the following format: **fb** + **'your app id'** + **://custom path**. For example: fb632756435345384://authorize. Notice the custom uri scheme - fb632756435345384.
    2. Create `IdentityProvider` object:  
-   ```java
-   IdentityProvider identityProvider = FacebookIdentityProvider.startBuilding()
-           .apiVersion(FacebookApi.DEFAULT_API_VERSION)
-           .permissions(FacebookPermissions.EMAIL, FacebookPermissions.PUBLIC_PROFILE)
-           .clientId(clientId)
-           .redirectUri(redirectUri)
-           .build();
-   ```
-   3. Initiate authorization flow on login button click using the `IdentityProvider` object created:
-   ```java
-   identityProvider.initiateAuthorizationFlow(this);
-   ```
-   The authorization dialog will be opened in Chrome Custom Tab.
-   4. gf
+      ```java
+      IdentityProvider identityProvider = FacebookIdentityProvider.startBuilding()
+              .apiVersion(FacebookApi.DEFAULT_API_VERSION)
+              .permissions(FacebookPermissions.EMAIL, FacebookPermissions.PUBLIC_PROFILE)
+              .clientId(clientId)
+              .redirectUri(redirectUri)
+              .build();
+      ```
+   3. Initiate the authorization flow on login button click using the `IdentityProvider` object created:
+   `identityProvider.initiateAuthorizationFlow(this);`  
+The authorization dialog will be opened in Chrome Custom Tab.
+   4. Once the user confirms the requested permissions, the control will be returned to your application with authorization results. The way the control will be returned depends on the way you have initiated the authorization flow. In general Idgie supports two ways to initiate the authorization flow. They differ in where the authorization dialog will be opened and how the control will be returned to your application. When using the first method, the authorization dialog is opened in Chrome Custom Tab and the control is returned via `onNewIntent(Intent intent)` callback method of the activity. This method can only be used if the redirect uri has a custom scheme. In case of Facebook we can use this method. When using this method you need to add some configuration to the activity in the Android Manifest file. You must configure one of your activities so that it can handle certain uris. It might look something like this:
+      ```xml
+      <activity
+          android:name="com.imogene.idgie.sample.MainActivity"
+          android:launchMode="singleTask">
+              <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                  <action android:name="android.intent.action.VIEW"/>
+                  <category android:name="android.intent.category.DEFAULT" />
+                  <category android:name="android.intent.category.BROWSABLE" />
+                  <data android:scheme="@string/facebook_protocol_scheme"/>
+              </intent-filter>
+      </activity>
+      ```
+      There are some required rows in this configuration:
+      * `android:launchMode="singleTask"` - ensures that the activity will receive `onNewIntent(Intent intent)` method call with an intent containing authorization results.
+      * `<action android:name="android.intent.action.VIEW"/>`
+      * `<category android:name="android.intent.category.DEFAULT"/>`
+      * `<category android:name="android.intent.category.BROWSABLE"/>`
+      * `<data android:scheme="@string/facebook_protocol_scheme"/>` - ensures that the activity will respond to the proper redirect uri. The string resource `@string/facebook_protocol_scheme` contains something like this: fb8756348756487563.  
+
+      When using the second method, the authorization dialog is opened in a `WebView` and the control is returned via `onActivityResult(int requestCide, int resultCode, Intent data)` callback method of the activity or the fragment that have initiated the authorization flow. This method does not have any limitations.
+   5. ff
