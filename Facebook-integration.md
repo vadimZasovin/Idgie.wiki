@@ -16,10 +16,10 @@ of the opened page:
    2. Create `IdentityProvider` object:  
       ```java
       IdentityProvider identityProvider = FacebookIdentityProvider.startBuilding()
-              .apiVersion(FacebookApi.DEFAULT_API_VERSION)
-              .permissions(FacebookPermissions.EMAIL, FacebookPermissions.PUBLIC_PROFILE)
               .clientId(clientId)
               .redirectUri(redirectUri)
+              .permissions(FacebookPermissions.EMAIL, FacebookPermissions.PUBLIC_PROFILE)
+              .apiVersion(FacebookApi.DEFAULT_API_VERSION)
               .build();
       ```
    3. Initiate the authorization flow on login button click using the `IdentityProvider` object created:
